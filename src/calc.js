@@ -133,6 +133,19 @@ function findValidationError(input) {
   );
 }
 
+function normalizeCategoryField(items) {
+  return items.map((item) => {
+    const raw = item.category;
+    if (raw !== undefined && raw !== null && VALID_CATEGORIES.includes(raw)) {
+      return { ...item, category: raw };
+    }
+    if (raw !== undefined && raw !== null) {
+      console.warn(`Unknown category "${raw}" on subscription "${item.name || item.id}"; treating as null`);
+    }
+    return { ...item, category: null };
+  });
+}
+
 function toRecord(input) {
   const record = {
     name: input.name.trim(),
@@ -187,6 +200,7 @@ module.exports = {
   VALID_CATEGORIES,
   findValidationError,
   findCategoryEnumError,
+  normalizeCategoryField,
   toRecord,
   nextRenewalDate,
   withNextRenewal,
