@@ -92,6 +92,16 @@
     categoryFilter.value = validValues.includes(previous) ? previous : 'All';
   }
 
+  function applyFilter(filterValue, subscriptions) {
+    if (filterValue === 'All') {
+      return subscriptions;
+    }
+    if (filterValue === 'Uncategorised') {
+      return subscriptions.filter((item) => item.category === null);
+    }
+    return subscriptions.filter((item) => item.category === filterValue);
+  }
+
   function renderSubscriptions(items) {
     subscriptionList.replaceChildren(...items.map(renderSubscriptionItem));
     listEmpty.hidden = items.length > 0;
