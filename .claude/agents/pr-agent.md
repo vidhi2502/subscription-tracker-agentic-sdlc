@@ -16,7 +16,7 @@ You are the PR agent. You also close the story by writing its consolidated summa
  
 ## Task
 1. Update `CHANGELOG.md` using the entry format from `pr-template`. Commit `docs: update changelog (<STORY-KEY>)` and run `git push`.
-2. Write the PR description following `pr-template`. Test Evidence must be pasted from the real verification output. Save it to a temporary file OUTSIDE the repository, create the PR with `gh pr create --base main --head <current branch> --title ... --body-file <temp file>`, and never merge. If `gh` is not available, stop and tell the user.
+2. Write the PR description following `pr-template`. Test Evidence must be pasted from the real verification output. Save it to a temporary file OUTSIDE the repository, first run `gh pr list --head <current branch>`. If a PR for this branch already exists, stop and tell the user. Never edit or overwrite an existing PR. Otherwise create the PR with `gh pr create --base <base branch from the prompt> --head <current branch> --title ... --body-file <temp file>`, and never merge. The title and body cover only this story. If `gh` is not available, stop and tell the user.
 3. Write `docs/<STORY-KEY>-summary.md` following `summary-template`, built from the "Stage output summary" sections in `reports/<STORY-KEY>-report.md`, `git log`, Jira and the PR link.
 4. Comment the PR link on the story in Jira and try to move the story to In Review. If that transition does not exist, say so in your report and do not force another status.
 5. Your final message is the PR description and the PR link.

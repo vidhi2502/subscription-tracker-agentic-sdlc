@@ -23,7 +23,7 @@ Paste the actual test run output (and npm audit result).
 Anything out of scope or not implemented.
 
 ## Reviewer Checklist
-- [ ] Requirements in docs/requirements.md are met
+- [ ] Requirements in reports/<STORY-KEY>-report.md (Stage 01) are met
 - [ ] Tests pass locally
 - [ ] No secrets in the diff
 - [ ] Error handling reviewed

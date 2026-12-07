@@ -13,9 +13,10 @@ Story key argument: $ARGUMENTS
 - Never skip a stage or an approval. Never merge the PR.
  
 ## Before stage 1
-1. Run `git branch --show-current`. It must be `feature/subscription-tracker`. If not, stop and tell me.
+1. Run `git branch --show-current`. It must start with `feature/` and must not be `main`. If not, stop and tell me to create the story's branch.
 2. Run `git status --short`. If there are uncommitted changes other than docs/ or reports/, tell me and ask whether to continue.
-3. Pick the story key: if an argument was given, use it. Otherwise run ONE read-only Jira search through the Atlassian MCP: `project = SUBT AND issuetype = Story AND status = "To Do"`. If exactly one story is found, use it. If several, list them (key and summary) and ask me which one.
+3. Pick the story key: if an argument was given, use it. Otherwise run ONE read-only Jira search through the Atlassian MCP: `project = SUBT AND issuetype = Story AND status = "To Do"`. If exactly one story is found, use it. If several, list them (key and summary) and ask me which one. Check that the branch name contains the story key (for example `feature/SUBT-13`). If not, stop and tell me to create that branch.
+Ask me which branch the PR should target (default `main`) and remember it as the base branch.
 4. If `reports/<KEY>-report.md` already exists, tell me this story already has pipeline progress, and stop unless I say to continue.
  
 ## Stages and what each agent receives
@@ -26,7 +27,7 @@ Story key argument: $ARGUMENTS
 5. implementation-agent: key + requirements + updated architecture + plan.
 6. code-review-agent: key + requirements + plan.
 7. verification-agent: key + requirements + code review. Remind me to run the app and confirm the UI checks myself; pass my confirmation to the agent if I give it.
-8. pr-agent: key + requirements + verification report + code review findings.
+8. pr-agent: key + base branch + requirements + verification report + code review findings.
  
 ## For every stage
 1. Tell me in one line which stage and agent is starting.
