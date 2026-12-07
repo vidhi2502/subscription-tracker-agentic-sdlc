@@ -126,11 +126,24 @@ function createStore(filePath = DEFAULT_FILE_PATH) {
     return true;
   }
 
+  async function update(id, fields) {
+    const { document, corrupt } = await loadDocument(filePath);
+    const index = document.subscriptions.findIndex((item) => item.id === id);
+    if (index === -1) {
+      return null;
+    }
+    const updated = { id, ...fields };
+    document.subscriptions[index] = updated;
+    await saveWithBackupIfCorrupt(filePath, document, corrupt);
+    return updated;
+  }
+
   return {
     filePath,
     list: () => enqueue(list),
     add: (record) => enqueue(() => add(record)),
     remove: (id) => enqueue(() => remove(id)),
+    update: (id, fields) => enqueue(() => update(id, fields)),
   };
 }
 
