@@ -102,6 +102,21 @@
     return subscriptions.filter((item) => item.category === filterValue);
   }
 
+  function monthlyContribution(item) {
+    return item.cycle === 'yearly' ? item.cost / 12 : item.cost;
+  }
+
+  function renderFilteredTotal(filtered) {
+    if (filtered.length === 0) {
+      categoryEmpty.hidden = false;
+      categoryTotal.textContent = `Category total: ${formatAmount(0)}`;
+    } else {
+      categoryEmpty.hidden = true;
+      const total = filtered.reduce((sum, item) => sum + monthlyContribution(item), 0);
+      categoryTotal.textContent = `Category total: ${formatAmount(total)}`;
+    }
+  }
+
   function renderSubscriptions(items) {
     subscriptionList.replaceChildren(...items.map(renderSubscriptionItem));
     listEmpty.hidden = items.length > 0;
