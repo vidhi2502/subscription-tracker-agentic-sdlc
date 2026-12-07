@@ -56,6 +56,23 @@ function registerSubscriptionRoutes(app, store, today) {
     })
   );
 
+  app.put(
+    '/api/subscriptions/:id',
+    asyncRoute(async (req, res) => {
+      const error = calc.findValidationError(req.body) || calc.findCategoryEnumError(req.body.category);
+      if (error) {
+        return res.status(400).json({ error });
+      }
+      const fields = calc.toRecord(req.body);
+      const updated = await store.update(req.params.id, fields);
+      if (!updated) {
+        return res.status(404).json({ error: 'subscription not found' });
+      }
+      const [subscription] = calc.withNextRenewal([updated], today());
+      return res.json({ subscription });
+    })
+  );
+
   app.delete(
     '/api/subscriptions/:id',
     asyncRoute(async (req, res) => {
