@@ -1,6 +1,8 @@
 'use strict';
 
 (function initSubscriptionTracker() {
+  const VALID_CATEGORIES = ['Entertainment', 'Music', 'Shopping', 'Productivity', 'Utilities', 'Other'];
+
   const form = document.getElementById('add-form');
   const formError = document.getElementById('form-error');
   const subscriptionList = document.getElementById('subscription-list');
@@ -8,6 +10,9 @@
   const monthlyTotal = document.getElementById('monthly-total');
   const listEmpty = document.getElementById('list-empty');
   const renewingEmpty = document.getElementById('renewing-empty');
+  const categoryFilter = document.getElementById('category-filter');
+  const categoryEmpty = document.getElementById('category-empty');
+  const categoryTotal = document.getElementById('category-total');
 
   function formatAmount(value) {
     return `₹${Number(value).toFixed(2)}`;
@@ -57,6 +62,34 @@
       createTextElement('span', `Renews ${item.nextRenewalDate}`, 'item-date')
     );
     return row;
+  }
+
+  function buildFilterDropdown(subscriptions) {
+    const hasUncategorised = subscriptions.some((item) => item.category === null);
+    const previous = categoryFilter.value;
+
+    const allOption = document.createElement('option');
+    allOption.value = 'All';
+    allOption.textContent = 'All';
+
+    const options = [allOption];
+    for (const name of VALID_CATEGORIES) {
+      const opt = document.createElement('option');
+      opt.value = name;
+      opt.textContent = name;
+      options.push(opt);
+    }
+    if (hasUncategorised) {
+      const opt = document.createElement('option');
+      opt.value = 'Uncategorised';
+      opt.textContent = 'Uncategorised';
+      options.push(opt);
+    }
+
+    categoryFilter.replaceChildren(...options);
+
+    const validValues = options.map((o) => o.value);
+    categoryFilter.value = validValues.includes(previous) ? previous : 'All';
   }
 
   function renderSubscriptions(items) {
