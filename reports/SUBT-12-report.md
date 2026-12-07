@@ -111,3 +111,43 @@ Read CLAUDE.md, .claude/rules/node.md, and all five existing source files to und
 - `isStoredRecord` tolerance: must remain lenient so records with unrecognised categories survive a file reload — normalization handles them at response time.
 - PUT endpoint has no UI; it is implemented and testable but the edit form is out of scope for this story.
 - Case-sensitive enum: "entertainment" (lowercase) will return 400 — the category select in the form prevents this from happening through the UI.
+
+## Stage 03: design-review-agent
+**Date/Time:** 2026-12-07 15:41
+
+### What I did
+Read CLAUDE.md and .claude/rules/node.md. Reviewed requirements (SUBT-12 stage 1) and architecture (SUBT-12 stage 2) against the existing codebase (src/calc.js, src/server.js, src/store.js, src/public/app.js, src/public/index.html, tests/api.test.js). Checked all 5 FRs, 4 NFRs, and 7 ACs for coverage. Identified 6 findings across requirements coverage, test breakage, structural completeness, and design clarity. Applied all accepted findings to the architecture to produce the updated document. Added comment on SUBT-12 in Jira.
+
+### Files consulted
+- CLAUDE.md
+- .claude/rules/node.md
+- reports/SUBT-12-report.md
+- src/calc.js
+- src/server.js
+- src/store.js
+- src/public/app.js
+- src/public/index.html
+- tests/api.test.js
+
+### Skills used
+- architecture-template: used to verify required sections (Overview, Component Diagram, Components & Responsibilities, Technology Choices, Data Model, API Design, Data Flow, Risks & Open Questions) and to structure the updated architecture returned in my final message.
+
+### Files created/modified
+- reports/SUBT-12-report.md (appended this section)
+
+### Jira actions
+- Added comment "design review done, 6 findings" on SUBT-12
+
+### Stage output summary
+- 6 findings raised: 2 HIGH, 2 MEDIUM, 2 LOW.
+- DR-01 (HIGH): Three tests in api.test.js will break — category trim test uses "Work" (not in VALID_CATEGORIES), and "no edit endpoint" block explicitly asserts PUT returns 404. Implementation agent must update these tests.
+- DR-02 (HIGH): Architecture document was missing Section 2 (Component Diagram, Mermaid) and Section 4 (Technology Choices) required by the architecture-template. Both added in updated architecture.
+- DR-03 (MEDIUM): Interaction between existing lenient `findCategoryError` (called by `findValidationError` / `isStoredRecord`) and new `findCategoryEnumError` was unspecified. Clarified: server.js calls both in sequence on write paths; `isStoredRecord` continues using lenient version (NFR-4 compatibility).
+- DR-04 (MEDIUM): `store.update(id, fields)` semantics were undefined. Clarified as full-record replace (all fields required, validated upstream by `findValidationError` + `findCategoryEnumError`); returns `null` if id not found.
+- DR-05 (LOW): `normalizeCategoryField` not defined as pure vs. mutating. Clarified as a pure function returning a new array of new objects, consistent with `withNextRenewal`.
+- DR-06 (LOW): Dual-total ambiguity — `GET /api/summary` global total vs. new per-category `#category-total`. Clarified in updated architecture Data Flow and API Design sections.
+- All 5 FRs and 4 NFRs are traceable to components or endpoints in the updated architecture.
+
+### Open questions/risks
+- The implementation agent must update api.test.js to remove/replace tests for the old free-text category and the "no edit endpoint" PUT assertion before those tests are run against the new code.
+- PUT endpoint has no edit UI in this story; the route is API-only and must be tested via api.test.js only.
