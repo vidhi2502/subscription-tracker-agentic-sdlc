@@ -5,7 +5,7 @@ description: Template for architecture.md. Use when designing the high-level arc
 
 # architecture.md template
 
-Produce `docs/architecture.md` in exactly this structure:
+Return the document as your final message (do not save it as a file) in exactly this structure:
 
 ```
 # Architecture

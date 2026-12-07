@@ -5,7 +5,7 @@ description: Template for the pull request description. Use when creating the fi
 
 # PR description template
 
-Produce `docs/pr-description.md` with ALL of these sections:
+Return the PR description as your final message (do not save it as a file in the repo; use a temp file outside the repo for gh) with ALL of these sections:
 
 ```
 # <type>: <title> (<story key>)

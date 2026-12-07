@@ -5,7 +5,7 @@ description: Template for requirements.md. Use when documenting functional and n
 
 # requirements.md template
 
-Produce `docs/requirements.md` in exactly this structure. One `## Story` block per Jira story.
+Please return the document as your final message (do not save it as a file) in exactly this structure. One `## Story` block per Jira story.
 
 ```
 # Requirements

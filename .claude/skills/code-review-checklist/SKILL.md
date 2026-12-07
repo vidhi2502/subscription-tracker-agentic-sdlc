@@ -5,8 +5,7 @@ description: Checklist for structured code review before a PR. Use when reviewin
 
 # Code review checklist
 
-Produce `docs/code-review.md`. Evaluate every area below and give each a verdict
-(PASS / ISSUE) with evidence (file and line).
+Return the code review as your final message (do not save it as a file). Evaluate every area below and give each a verdict (PASS / ISSUE) with evidence (file and line).
 
 | Area | Question |
 |------|----------|
