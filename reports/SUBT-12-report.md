@@ -68,3 +68,46 @@ Incorporated user answers to the 6 clarifying questions and produced the full re
 ### Open questions/risks
 - Existing subscriptions in `data/subscriptions.json` will have no category value; "Uncategorised" treatment must be implemented gracefully.
 - If the data file is hand-edited with an invalid category string, the server validation rule (FR-1) must reject it on the next write but tolerate it on reads to avoid crashing.
+
+## Stage 02: architecture-agent
+**Date/Time:** 2026-12-07 15:37
+
+### What I did
+Read CLAUDE.md, .claude/rules/node.md, and all five existing source files to understand the current implementation. Followed the architecture-template skill to produce the architecture document for SUBT-12. Added a "architecture created" comment on Jira SUBT-12.
+
+### Files consulted
+- CLAUDE.md
+- .claude/rules/node.md
+- src/server.js
+- src/store.js
+- src/calc.js
+- src/public/index.html
+- src/public/app.js
+- reports/SUBT-12-report.md
+
+### Skills used
+- architecture-template: Overview, Component Diagram, Components & Responsibilities, Technology Choices, Data Model, API Design, Data Flow, Risks & Open Questions
+
+### Files created/modified
+- reports/SUBT-12-report.md (appended this section)
+
+### Jira actions
+- Added comment "architecture created" on SUBT-12
+
+### Stage output summary
+- Architecture covers all 5 FRs and 4 NFRs from requirements.
+- Key decision: separate write-time enum validation (`findCategoryEnumError`) from the store's lenient `isStoredRecord` check so hand-edited records with unknown categories are not silently dropped (NFR-4).
+- New `normalizeCategoryField()` function in calc.js converts absent/unrecognised category to null with console.warn before serving (FR-2, NFR-4).
+- New PUT `/api/subscriptions/:id` route added to satisfy FR-1 and AC-7 (create or update validation).
+- `store.js` gains an `update(id, fields)` method to support PUT.
+- `VALID_CATEGORIES` constant exported from calc.js and shared across validation and normalization.
+- Filter dropdown built dynamically in app.js: "All" + 6 enum values + conditional "Uncategorised" (FR-3, AC-2).
+- All filtering and total recalculation is synchronous client-side (no server round-trip, NFR-1).
+- Category form input changed from free-text `<input>` to `<select>` constrained to valid enum values.
+- Currency symbol stays ₹ (requirements example £ treated as a placeholder).
+- No edit UI for subscriptions in this story; PUT endpoint is API-only.
+
+### Open questions/risks
+- `isStoredRecord` tolerance: must remain lenient so records with unrecognised categories survive a file reload — normalization handles them at response time.
+- PUT endpoint has no UI; it is implemented and testable but the edit form is out of scope for this story.
+- Case-sensitive enum: "entertainment" (lowercase) will return 400 — the category select in the form prevents this from happening through the UI.
