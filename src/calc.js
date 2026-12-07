@@ -105,6 +105,20 @@ function findCategoryError(category) {
   return null;
 }
 
+function findCategoryEnumError(category) {
+  if (category === undefined) {
+    return null;
+  }
+  const trimmed = typeof category === 'string' ? category.trim() : '';
+  if (trimmed === '') {
+    return null;
+  }
+  if (!VALID_CATEGORIES.includes(trimmed)) {
+    return 'Invalid category';
+  }
+  return null;
+}
+
 function findValidationError(input) {
   if (!isPlainObject(input)) {
     return 'request body must be a JSON object';
@@ -172,6 +186,7 @@ function renewingWithin(items, today, days = RENEWING_SOON_DAYS) {
 module.exports = {
   VALID_CATEGORIES,
   findValidationError,
+  findCategoryEnumError,
   toRecord,
   nextRenewalDate,
   withNextRenewal,
