@@ -2,17 +2,34 @@ const fs = require('fs');
 const path = require('path');
 
 const AGENTS = {
-  'requirements-agent': { n: '01', skill: 'requirements-template' },
-  'architecture-agent': { n: '02', skill: 'architecture-template' },
-  'design-review-agent': { n: '03', skill: 'architecture-template' },
-  'planning-agent': { n: '04', skill: null },
-  'implementation-agent': { n: '05', skill: null },
-  'code-review-agent': { n: '06', skill: 'code-review-checklist' },
-  'verification-agent': { n: '07', skill: null },
-  'pr-agent': { n: '08', skill: 'pr-template' },
+  'requirements-agent': { n: '01', skills: ['requirements-template'] },
+  'architecture-agent': { n: '02', skills: ['architecture-template'] },
+  'design-review-agent': { n: '03', skills: ['architecture-template'] },
+  'planning-agent': { n: '04', skills: [] },
+  'implementation-agent': { n: '05', skills: [] },
+  'code-review-agent': { n: '06', skills: ['code-review-checklist'] },
+  'verification-agent': { n: '07', skills: [] },
+  'pr-agent': { n: '08', skills: ['pr-template', 'summary-template'], summary: true },
 };
 
 const REQUIRED_SECTIONS = ['Files consulted', 'Skills used', 'Jira actions'];
+const REPORT_FRESH_MS = 5 * 60 * 1000;
+const SUMMARY_FRESH_MS = 15 * 60 * 1000;
+
+function readText(file) {
+  const buf = fs.readFileSync(file);
+  return buf[0] === 0xff && buf[1] === 0xfe ? buf.toString('utf16le') : buf.toString('utf8');
+}
+
+function newestFile(dir, pattern) {
+  if (!fs.existsSync(dir)) return null;
+  const files = fs
+    .readdirSync(dir)
+    .filter((f) => pattern.test(f))
+    .map((f) => ({ f, t: fs.statSync(path.join(dir, f)).mtimeMs }))
+    .sort((a, b) => b.t - a.t);
+  return files.length ? files[0] : null;
+}
 
 let raw = '';
 process.stdin.on('data', (d) => (raw += d));
@@ -29,31 +46,35 @@ process.stdin.on('end', () => {
   if (!cfg) process.exit(0); // not one of our pipeline agents
 
   const root = process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd();
-
-  // Requirements agent runs in two phases; the report is only due in phase B.
-  if (
-    agent === 'requirements-agent' &&
-    !fs.existsSync(path.join(root, 'docs', 'requirements.md'))
-  ) {
-    process.exit(0);
-  }
-
-  const relPath = `reports/${cfg.n}-${agent}-report.md`;
-  const file = path.join(root, relPath);
   const problems = [];
 
-  if (!fs.existsSync(file)) {
-    problems.push(`The report file ${relPath} does not exist.`);
+  const report = newestFile(path.join(root, 'reports'), /-report\.md$/);
+  if (!report || Date.now() - report.t > REPORT_FRESH_MS) {
+    problems.push('No consolidated report reports/<STORY-KEY>-report.md was updated in the last 5 minutes. Append your section to it.');
   } else {
-        const buf = fs.readFileSync(file);
-    const text = buf[0] === 0xff && buf[1] === 0xfe ? buf.toString('utf16le') : buf.toString('utf8');
-    for (const section of REQUIRED_SECTIONS) {
-      if (!text.includes(section)) {
-        problems.push(`${relPath} is missing the section "${section}".`);
+    const relPath = 'reports/' + report.f;
+    const text = readText(path.join(root, 'reports', report.f));
+    const heading = `## Stage ${cfg.n}: ${agent}`;
+    const idx = text.lastIndexOf(heading);
+    if (idx < 0) {
+      problems.push(`${relPath} has no section "${heading}".`);
+    } else {
+      let section = text.slice(idx);
+      const next = section.indexOf('\n## Stage ', heading.length);
+      if (next > 0) section = section.slice(0, next);
+      for (const s of REQUIRED_SECTIONS) {
+        if (!section.includes(s)) problems.push(`Your section in ${relPath} is missing "${s}".`);
+      }
+      for (const sk of cfg.skills) {
+        if (!section.includes(sk)) problems.push(`Your section in ${relPath} must name the skill "${sk}" under "Skills used".`);
       }
     }
-    if (cfg.skill && !text.includes(cfg.skill)) {
-      problems.push(`${relPath} must name the skill "${cfg.skill}" under "Skills used".`);
+  }
+
+  if (cfg.summary) {
+    const summary = newestFile(path.join(root, 'docs'), /-summary\.md$/);
+    if (!summary || Date.now() - summary.t > SUMMARY_FRESH_MS) {
+      problems.push('docs/<STORY-KEY>-summary.md was not written. Write the consolidated summary with the summary-template skill.');
     }
   }
 
@@ -66,8 +87,7 @@ process.stdin.on('end', () => {
   }
 
   console.error(
-    'You cannot finish yet. Write the required report per CLAUDE.md "Report format". ' +
-      problems.join(' ')
+    'You cannot finish yet. Fix the report per CLAUDE.md "Report section format". ' + problems.join(' ')
   );
   process.exit(2);
 });
