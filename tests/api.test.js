@@ -127,9 +127,10 @@ describe('API', () => {
       assert.strictEqual(response.status, 400);
     });
 
-    it('returns 400 for a category longer than 50 characters', async () => {
+    it('returns 400 with "Invalid category" for a category not in the enum', async () => {
       const response = await createSubscription({ category: 'c'.repeat(51) });
       assert.strictEqual(response.status, 400);
+      assert.strictEqual(response.body.error, 'Invalid category');
     });
 
     it('returns 400 with an error for malformed JSON', async () => {
@@ -163,14 +164,42 @@ describe('API', () => {
   });
 
   describe('no edit endpoint', () => {
-    it('returns 404 for PUT on an item path', async () => {
-      const response = await send('PUT', '/api/subscriptions/999', validBody());
-      assert.strictEqual(response.status, 404);
-    });
-
     it('returns 404 for PATCH on an item path', async () => {
       const response = await send('PATCH', '/api/subscriptions/999', { name: 'x' });
       assert.strictEqual(response.status, 404);
+    });
+  });
+
+  describe('PUT /api/subscriptions/:id', () => {
+    it('returns 200 with the updated subscription for a known id', async () => {
+      const created = await createSubscription({ name: 'ToUpdate' });
+      const id = created.body.subscription.id;
+      const response = await send('PUT', `/api/subscriptions/${id}`, validBody({ name: 'Updated' }));
+      assert.strictEqual(response.status, 200);
+      assert.strictEqual(response.body.subscription.name, 'Updated');
+      assert.strictEqual(response.body.subscription.id, id);
+    });
+
+    it('returns 404 for an unknown id', async () => {
+      const response = await send('PUT', '/api/subscriptions/unknown-999', validBody());
+      assert.strictEqual(response.status, 404);
+      assert.strictEqual(typeof response.body.error, 'string');
+    });
+
+    it('returns 400 with "Invalid category" for a category not in the enum', async () => {
+      const created = await createSubscription({ name: 'ForPut' });
+      const id = created.body.subscription.id;
+      const response = await send('PUT', `/api/subscriptions/${id}`, validBody({ category: 'Work' }));
+      assert.strictEqual(response.status, 400);
+      assert.strictEqual(response.body.error, 'Invalid category');
+    });
+
+    it('returns 200 and stores the updated category for a valid category', async () => {
+      const created = await createSubscription({ name: 'ForPutCategory' });
+      const id = created.body.subscription.id;
+      const response = await send('PUT', `/api/subscriptions/${id}`, validBody({ name: 'ForPutCategory', category: 'Music' }));
+      assert.strictEqual(response.status, 200);
+      assert.strictEqual(response.body.subscription.category, 'Music');
     });
   });
 
