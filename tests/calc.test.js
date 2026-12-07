@@ -245,3 +245,82 @@ describe('parseIsoDate', () => {
     assert.strictEqual(calc.parseIsoDate(null), null);
   });
 });
+
+describe('VALID_CATEGORIES', () => {
+  it('exports exactly the 6 enum values', () => {
+    assert.deepStrictEqual(calc.VALID_CATEGORIES, [
+      'Entertainment', 'Music', 'Shopping', 'Productivity', 'Utilities', 'Other',
+    ]);
+  });
+});
+
+describe('findCategoryEnumError', () => {
+  it('returns null for undefined (no category provided)', () => {
+    assert.strictEqual(calc.findCategoryEnumError(undefined), null);
+  });
+
+  it('returns null for an empty string (blank select option)', () => {
+    assert.strictEqual(calc.findCategoryEnumError(''), null);
+    assert.strictEqual(calc.findCategoryEnumError('   '), null);
+  });
+
+  it('returns null for each of the 6 valid enum values', () => {
+    for (const cat of calc.VALID_CATEGORIES) {
+      assert.strictEqual(calc.findCategoryEnumError(cat), null);
+    }
+  });
+
+  it('returns null for a valid category with surrounding whitespace (trims before check)', () => {
+    assert.strictEqual(calc.findCategoryEnumError('  Music  '), null);
+  });
+
+  it('returns "Invalid category" for a value not in the enum', () => {
+    assert.strictEqual(calc.findCategoryEnumError('Work'), 'Invalid category');
+    assert.strictEqual(calc.findCategoryEnumError('entertainment'), 'Invalid category');
+    assert.strictEqual(calc.findCategoryEnumError('c'.repeat(51)), 'Invalid category');
+  });
+});
+
+describe('normalizeCategoryField', () => {
+  it('keeps a recognised category unchanged', () => {
+    const items = [{ id: '1', name: 'A', category: 'Music' }];
+    const result = calc.normalizeCategoryField(items);
+    assert.strictEqual(result[0].category, 'Music');
+  });
+
+  it('sets category to null when the field is absent', () => {
+    const items = [{ id: '1', name: 'A' }];
+    const result = calc.normalizeCategoryField(items);
+    assert.strictEqual(result[0].category, null);
+  });
+
+  it('sets category to null and warns when the value is not in the enum', () => {
+    const warnings = [];
+    const original = console.warn;
+    console.warn = (...args) => warnings.push(args.join(' '));
+    const items = [{ id: '1', name: 'A', category: 'UnknownBrand' }];
+    const result = calc.normalizeCategoryField(items);
+    console.warn = original;
+    assert.strictEqual(result[0].category, null);
+    assert.strictEqual(warnings.length, 1);
+  });
+
+  it('returns new objects and does not mutate the originals', () => {
+    const items = [{ id: '1', name: 'A', category: 'Entertainment' }];
+    const result = calc.normalizeCategoryField(items);
+    assert.notStrictEqual(result[0], items[0]);
+    assert.strictEqual(items[0].category, 'Entertainment');
+  });
+
+  it('handles a mixed list correctly', () => {
+    const items = [
+      { id: '1', name: 'A', category: 'Music' },
+      { id: '2', name: 'B' },
+      { id: '3', name: 'C', category: 'Legacy' },
+    ];
+    const result = calc.normalizeCategoryField(items);
+    assert.strictEqual(result[0].category, 'Music');
+    assert.strictEqual(result[1].category, null);
+    assert.strictEqual(result[2].category, null);
+  });
+});
