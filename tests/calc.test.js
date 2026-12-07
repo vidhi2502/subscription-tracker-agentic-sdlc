@@ -93,8 +93,8 @@ describe('findValidationError', () => {
     assert.ok(calc.findValidationError(validInput({ category: null })));
   });
 
-  it('rejects a category longer than 50 characters', () => {
-    assert.ok(calc.findValidationError(validInput({ category: 'c'.repeat(51) })));
+  it('accepts a long category string (enum is enforced separately via findCategoryEnumError)', () => {
+    assert.strictEqual(calc.findValidationError(validInput({ category: 'c'.repeat(51) })), null);
   });
 });
 

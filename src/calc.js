@@ -2,7 +2,6 @@
 
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const NAME_MAX_LENGTH = 100;
-const CATEGORY_MAX_LENGTH = 50;
 const CYCLES = ['monthly', 'yearly'];
 const VALID_CATEGORIES = ['Entertainment', 'Music', 'Shopping', 'Productivity', 'Utilities', 'Other'];
 const MONTHS_PER_CYCLE = { monthly: 1, yearly: 12 };
@@ -98,9 +97,6 @@ function findCategoryError(category) {
   }
   if (typeof category !== 'string') {
     return 'category must be a string';
-  }
-  if (category.trim().length > CATEGORY_MAX_LENGTH) {
-    return `category must be at most ${CATEGORY_MAX_LENGTH} characters`;
   }
   return null;
 }

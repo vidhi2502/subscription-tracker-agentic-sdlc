@@ -45,7 +45,7 @@ function registerSubscriptionRoutes(app, store, today) {
   app.post(
     '/api/subscriptions',
     asyncRoute(async (req, res) => {
-      const error = calc.findValidationError(req.body);
+      const error = calc.findValidationError(req.body) || calc.findCategoryEnumError(req.body.category);
       if (error) {
         return res.status(400).json({ error });
       }

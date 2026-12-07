@@ -82,9 +82,9 @@ describe('API', () => {
     });
 
     it('accepts an optional category and trims it', async () => {
-      const response = await createSubscription({ name: 'Cloud', category: '  Work ' });
+      const response = await createSubscription({ name: 'Cloud', category: '  Entertainment ' });
       assert.strictEqual(response.status, 201);
-      assert.strictEqual(response.body.subscription.category, 'Work');
+      assert.strictEqual(response.body.subscription.category, 'Entertainment');
     });
 
     it('returns 400 with an error for an empty name', async () => {
