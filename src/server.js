@@ -38,7 +38,8 @@ function registerSubscriptionRoutes(app, store, today) {
     '/api/subscriptions',
     asyncRoute(async (req, res) => {
       const items = await store.list();
-      res.json({ subscriptions: calc.withNextRenewal(items, today()) });
+      const normalized = calc.normalizeCategoryField(items);
+      res.json({ subscriptions: calc.withNextRenewal(normalized, today()) });
     })
   );
 
