@@ -247,3 +247,47 @@ none assigned; followed .claude/rules/node.md
 ### Open questions/risks
 - POST response does not normalize category to null (consistent with current design; GET is the canonical read path). Verification agent should confirm this is acceptable per FR-2.
 - PUT endpoint has no edit UI in this story; it is API-only and exercised only through tests.
+
+## Stage 06: code-review-agent
+**Date/Time:** 2026-12-07 16:09
+
+### What I did
+Read CLAUDE.md and .claude/rules/node.md. Read all files in src/ and tests/. Ran `npm audit` and `npm test`. Evaluated all 7 areas in the code-review-checklist. Found one Medium and two Low issues. Fixed the Medium finding in src/public/app.js, re-ran tests (92/92 pass). Added a comment on SUBT-12 in Jira.
+
+### Files consulted
+- CLAUDE.md
+- .claude/rules/node.md
+- src/calc.js, src/store.js, src/server.js
+- src/public/index.html, src/public/app.js, src/public/styles.css
+- tests/calc.test.js, tests/api.test.js, tests/store.test.js, tests/category.test.js
+- reports/SUBT-12-report.md
+- package.json
+
+### Skills used
+- code-review-checklist: evaluated all 7 areas
+  - Correctness: PASS
+  - Security: PASS
+  - Error Handling: PASS
+  - Test Coverage: PASS
+  - Code Clarity: PASS
+  - DRY Principle: PASS (Low finding only, not fixed)
+  - Dependency Safety: PASS
+
+### Files created/modified
+- src/public/app.js (M1 fix: `renderSubscriptions` and `renderFilteredTotal` corrected to use `allSubscriptions.length` for `listEmpty` visibility and `categoryEmpty` visibility)
+- reports/SUBT-12-report.md (appended this section)
+
+### Jira actions
+- Added comment on SUBT-12 with review verdict and summary of M1 fix
+
+### Stage output summary
+- `npm audit`: found 0 vulnerabilities.
+- `npm test`: 92 tests, 29 suites, 92 pass, 0 fail (before and after fix).
+- One Medium finding fixed (M1): `renderSubscriptions` used filtered-list length to decide whether to show `listEmpty` ("No subscriptions yet."). When a filter matched no items but subscriptions existed, both `listEmpty` and `categoryEmpty` appeared simultaneously. Fixed by basing `listEmpty.hidden` on `allSubscriptions.length > 0` and `categoryEmpty.hidden` on `!(allSubscriptions.length > 0 && filtered.length === 0)`.
+- Two Low findings noted but not changed: (L1) `store.update` has no direct unit test in store.test.js — covered adequately by integration tests in api.test.js and category.test.js; (L2) `monthlyContribution` formula duplicated in calc.js and app.js — unavoidable given the vanilla-JS no-module architecture.
+- All FR-1 through FR-5 and all 4 NFRs confirmed implemented correctly against the requirements.
+- Security: no `innerHTML` usage, no `eval`, all user input validated server-side, secrets excluded, IDs URL-encoded.
+- Error handling: missing file, corrupt JSON, invalid records, 404 for unknown IDs all handled.
+
+### Open questions/risks
+- The frontend empty-state fix is a UI-only change and cannot be automated in the existing node:test suite (browser-free). The verification agent should do a manual smoke-test noting that "No subscriptions yet." and "No subscriptions found in this category." never appear simultaneously.

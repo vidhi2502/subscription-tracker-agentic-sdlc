@@ -107,19 +107,15 @@
   }
 
   function renderFilteredTotal(filtered) {
-    if (filtered.length === 0) {
-      categoryEmpty.hidden = false;
-      categoryTotal.textContent = `Category total: ${formatAmount(0)}`;
-    } else {
-      categoryEmpty.hidden = true;
-      const total = filtered.reduce((sum, item) => sum + monthlyContribution(item), 0);
-      categoryTotal.textContent = `Category total: ${formatAmount(total)}`;
-    }
+    const hasSubscriptions = allSubscriptions.length > 0;
+    categoryEmpty.hidden = !(hasSubscriptions && filtered.length === 0);
+    const total = filtered.reduce((sum, item) => sum + monthlyContribution(item), 0);
+    categoryTotal.textContent = `Category total: ${formatAmount(total)}`;
   }
 
   function renderSubscriptions(items) {
     subscriptionList.replaceChildren(...items.map(renderSubscriptionItem));
-    listEmpty.hidden = items.length > 0;
+    listEmpty.hidden = allSubscriptions.length > 0;
   }
 
   function renderRenewing(items) {
