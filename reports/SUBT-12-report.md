@@ -151,3 +151,53 @@ Read CLAUDE.md and .claude/rules/node.md. Reviewed requirements (SUBT-12 stage 1
 ### Open questions/risks
 - The implementation agent must update api.test.js to remove/replace tests for the old free-text category and the "no edit endpoint" PUT assertion before those tests are run against the new code.
 - PUT endpoint has no edit UI in this story; the route is API-only and must be tested via api.test.js only.
+
+## Stage 04: planning-agent
+**Date/Time:** 2026-12-07 15:45
+
+### What I did
+Read CLAUDE.md and .claude/rules/node.md. Analyzed the requirements, architecture, and design review for SUBT-12. Broke down the implementation into 17 dependency-ordered tasks covering project setup, backend logic (calc.js, store.js, server.js routes), frontend UI (index.html, app.js), and comprehensive tests. Created 17 Jira sub-tasks under SUBT-12 (one per task), with blocked-by information in descriptions.
+
+### Files consulted
+- CLAUDE.md
+- .claude/rules/node.md
+- reports/SUBT-12-report.md (read before appending)
+
+### Skills used
+None assigned; used the format in the agent file.
+
+### Files created/modified
+- reports/SUBT-12-report.md (appended this section)
+
+### Jira actions
+Created 17 sub-tasks under SUBT-12:
+- SUBT-13: [Task 1] Add VALID_CATEGORIES constant to calc.js
+- SUBT-14: [Task 2] Add findCategoryEnumError validation to calc.js
+- SUBT-15: [Task 3] Add normalizeCategoryField function to calc.js
+- SUBT-16: [Task 4] Add update method to store.js
+- SUBT-17: [Task 5] Update server.js routes for category validation on POST/PUT
+- SUBT-18: [Task 6] Add PUT /api/subscriptions/:id endpoint to server.js
+- SUBT-19: [Task 7] Update GET /api/subscriptions to normalize categories
+- SUBT-20: [Task 8] Update form category input to select dropdown
+- SUBT-21: [Task 9] Add filter dropdown HTML to index.html
+- SUBT-22: [Task 10] Add category total display HTML to index.html
+- SUBT-23: [Task 11] Implement buildFilterDropdown function in app.js
+- SUBT-24: [Task 12] Implement applyFilter function in app.js
+- SUBT-25: [Task 13] Implement renderFilteredTotal function in app.js
+- SUBT-26: [Task 14] Wire filter dropdown to app.js filtering logic
+- SUBT-27: [Task 15] Update api.test.js: fix category test cases
+- SUBT-28: [Task 16] Add unit tests for calc.js functions
+- SUBT-29: [Task 17] Add integration tests for PUT endpoint and category validation
+
+### Stage output summary
+- Produced implementation plan with 17 tasks ordered by dependency: backend logic (Tasks 1-7), frontend UI (Tasks 8-14), tests (Tasks 15-17).
+- Backend path: export category enum constant → validation functions → normalization → store.update() → server routes for POST/PUT/GET.
+- Frontend path: add HTML elements (filter dropdown, category total) → implement filtering functions (buildFilterDropdown, applyFilter, renderFilteredTotal) → wire event listeners.
+- Test path: fix existing broken tests in api.test.js, add unit tests for calc.js functions, add integration tests for PUT endpoint and category validation.
+- All 5 FRs and 4 NFRs mapped to tasks; blocked-by relationships documented.
+- No blocked tasks at the start; Task 1, Task 4, Task 8, Task 9, Task 10 are ready to begin immediately.
+
+### Open questions/risks
+- Implementation agent must follow strict dependency order: Tasks 1, 4, 8, 9, 10 unblock Tasks 2, 3, 5, 6, 7, 11, 12, 13, 14, etc.
+- Task 15 (fix existing tests) depends on Tasks 2, 5, 6 being implemented before tests can pass.
+- All sub-tasks start in To Do status; Implementation agent will move them to In Progress / Done as work progresses.
