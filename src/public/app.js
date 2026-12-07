@@ -127,12 +127,22 @@
     renewingEmpty.hidden = items.length > 0;
   }
 
+  let allSubscriptions = [];
+
+  function renderFiltered() {
+    const filtered = applyFilter(categoryFilter.value, allSubscriptions);
+    renderSubscriptions(filtered);
+    renderFilteredTotal(filtered);
+  }
+
   async function refresh() {
     const [list, summary] = await Promise.all([
       requestJson('/api/subscriptions'),
       requestJson('/api/summary'),
     ]);
-    renderSubscriptions(list.subscriptions);
+    allSubscriptions = list.subscriptions;
+    buildFilterDropdown(allSubscriptions);
+    renderFiltered();
     renderRenewing(summary.renewingSoon);
     monthlyTotal.textContent = formatAmount(summary.monthlyTotal);
   }
@@ -182,6 +192,7 @@
 
   form.addEventListener('submit', handleAddSubmit);
   subscriptionList.addEventListener('click', handleDeleteClick);
+  categoryFilter.addEventListener('change', renderFiltered);
   refresh().catch((error) => {
     formError.textContent = error.message;
   });
