@@ -201,3 +201,49 @@ Created 17 sub-tasks under SUBT-12:
 - Implementation agent must follow strict dependency order: Tasks 1, 4, 8, 9, 10 unblock Tasks 2, 3, 5, 6, 7, 11, 12, 13, 14, etc.
 - Task 15 (fix existing tests) depends on Tasks 2, 5, 6 being implemented before tests can pass.
 - All sub-tasks start in To Do status; Implementation agent will move them to In Progress / Done as work progresses.
+
+## Stage 05: implementation-agent
+**Date/Time:** 2026-12-07 16:05
+
+### What I did
+Read CLAUDE.md and .claude/rules/node.md. Read all existing source files (calc.js, store.js, server.js, index.html, app.js) and all three test files. Implemented all 17 tasks from the implementation plan in dependency order, running npm test after each task before committing. Moved each Jira sub-task To Do -> In Progress -> Done and commented the commit hash. Appended this section to the report.
+
+### Files consulted
+- CLAUDE.md
+- .claude/rules/node.md
+- src/calc.js, src/store.js, src/server.js
+- src/public/index.html, src/public/app.js
+- tests/calc.test.js, tests/api.test.js, tests/store.test.js
+- reports/SUBT-12-report.md
+
+### Skills used
+none assigned; followed .claude/rules/node.md
+
+### Files created/modified
+- src/calc.js (VALID_CATEGORIES, findCategoryEnumError, normalizeCategoryField; removed CATEGORY_MAX_LENGTH; simplified findCategoryError)
+- src/store.js (update method)
+- src/server.js (findCategoryEnumError chained in POST; PUT /api/subscriptions/:id route; GET uses normalizeCategoryField)
+- src/public/index.html (category select in form; filter dropdown; category-total and category-empty elements)
+- src/public/app.js (buildFilterDropdown, applyFilter, renderFilteredTotal, renderFiltered; refresh wired to filter)
+- tests/calc.test.js (updated findValidationError category test; added VALID_CATEGORIES, findCategoryEnumError, normalizeCategoryField describe blocks)
+- tests/api.test.js (category test updates; new PUT describe block)
+- tests/category.test.js (created: 8 integration tests across 5 describe blocks)
+
+### Jira actions
+- Transitioned SUBT-13 through SUBT-29 each: To Do -> In Progress -> Done
+- Commented commit hash on each sub-task (17 comments total)
+
+### Stage output summary
+- Implemented all 17 tasks; test suite grew from 70 to 92 tests (all pass, 0 fail).
+- Key design decision: kept CATEGORY_MAX_LENGTH in findCategoryError temporarily; removed it in Task 5 (SUBT-17) alongside wiring findCategoryEnumError, to avoid a temporary test regression.
+- findCategoryEnumError trims the value before checking, so '  Entertainment  ' is accepted.
+- normalizeCategoryField is a pure function: sets category: null for absent/unrecognised values, calls console.warn for unrecognised ones.
+- store.update performs full-record replace; GET route pipes results through normalizeCategoryField before withNextRenewal so every list item has an explicit category field.
+- PUT response is not normalized (by design, same as POST); tests verify category state via GET after a blank-category PUT.
+- Frontend: buildFilterDropdown rebuilds options on every refresh and preserves selection; applyFilter is synchronous (no server round-trip); renderFilteredTotal shows "No subscriptions found in this category." empty state.
+- 17 commits on feature/subscription-tracker, one per task with conventional commit prefix (feat:/test:).
+- Final: tests 92, suites 29, pass 92, fail 0, duration ~414 ms.
+
+### Open questions/risks
+- POST response does not normalize category to null (consistent with current design; GET is the canonical read path). Verification agent should confirm this is acceptable per FR-2.
+- PUT endpoint has no edit UI in this story; it is API-only and exercised only through tests.
